@@ -67,7 +67,9 @@ Or the example skills (commit messages, PR descriptions, README polish):
 Once installed, invoke a skill just by mentioning the task — for example,
 "audit my agent harness for production readiness" triggers `harness-audit`, and
 "write a commit message for my staged changes" triggers `commit-message`. You
-can also run `harness-audit` explicitly as `/harness-audit`.
+can also run the [plugin skill](https://code.claude.com/docs/en/skills)
+explicitly as `/harness-audit:harness-audit`. If you copied the standalone
+folder into `.claude/skills/`, use `/harness-audit`.
 
 ## Creating a skill
 
