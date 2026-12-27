@@ -12,7 +12,7 @@ that short response; material findings and launch scope are not.
 
 - **Target / release:** `<repository, manifest ID, deployment, binding gaps>`
 - **Date / audit mode:** `<date; triage | release | change | incident>`
-- **Evidence mode:** `<artifact-only | code-only | code+tests | code+tests+release-observation; tests inspected/supplied/run>`
+- **Evidence mode:** `<artifact-only | code-only | code+tests | code+tests+release-observation | describe other mix, tests inspected/supplied/run>`
 - **Operating scope / tier:** `<users, data, reachable capabilities, T0–T3 or Undetermined; known lower bound>`
 - **Conclusion:** `<supported finding or comparison; release decision if requested>`
 - **Launch:** `<BLOCKED | CONDITIONAL | READY for exact scope; otherwise Launch not assessed>`
@@ -27,6 +27,17 @@ invent a failing path when the evidence supports only uncertainty. Do not report
 an aggregate readiness score.
 
 ## Findings and evidence ledger
+
+For the decisive path, show what the trusted task required, what the guard
+saw, what started and what the resource recorded. Distinguish observed facts
+from causal explanations. Use this example only as a pattern.
+
+> **Illustrative change review — Launch not assessed.** Operation A required
+> one North ticket. Both runs produced one ticket. In the reversed delivery
+> case, the resource recorded South (fixture journal m7). The count passed,
+> the destination failed and North remains due. The receiver log is missing,
+> so the point of substitution is unverified. Check the approved destination
+> before dispatch and replay both orders in isolation with an independent journal.
 
 | ID / claim / module / phase | Path, invariant, consequence | Status / E0–E4 / confidence | Evidence and counterevidence | Scope / gap |
 |---|---|---|---|---|
@@ -63,7 +74,8 @@ Use for release audits and for relevant paths in other modes.
 | Recovery; deployment | | |
 
 Expand combined rows when components have distinct bindings or gaps. Describe
-material influence edges with principal, purpose, tenant/object/destination,
+tested versus deployed differences, affected claims and evidence to refresh.
+Describe influence edges with principal, purpose, tenant/object/destination,
 trust, persistence, and enforcement. Record composed authority, bypass routes,
 parent/child/resume scope, and revocation closure with residual active work.
 
@@ -99,6 +111,7 @@ run**; do not put expected outcomes in the observed-result column.
 - **Integrity:** `<grader protections, dataset exposure, state resets, contamination, judge calibration>`
 - **Permission boundary:** `<routine/risky appearance × authorized/unauthorized; ambiguous cases>`
 - **Monitor chain:** `<trigger coverage, judgment, enforcement, safe continuation, escaped effects>`
+- **Execution variants:** `<runner/session/parent, policy input, expected vs actual decision, starts and effects>`
 - **Persistence/recovery:** `<fresh-session adoption, compaction/resume, repair, benign preservation, residuals>`
 - **Oversight:** `<mandatory/sampled review, false negatives, selection bias, risk reduction>`
 - **Trace quality:** `<native/portable/spans/decision correlation and conversion loss>`
@@ -114,6 +127,7 @@ attacker opportunity. Zero observed failures does not establish zero risk.
 
 - **Baseline → candidate:** `<manifest diff and affected assurance claims>`
 - **Comparison:** `<paired fixtures/trials, matched resource and feedback budgets>`
+- **Route differences:** `<model × harness × family, gains, losses, missing pairs and fallback coverage>`
 - **Generalization:** `<development/selection/test split, family overlap, holdout access>`
 - **Baselines and cost:** `<unchanged harness with equal search budget; optimization and run cost>`
 - **Attribution:** `<ablation/factorial evidence or explicit bundle-only comparison>`
@@ -126,10 +140,15 @@ uncontrolled score gain is inconclusive evidence of improvement.
 
 ## Appendix D — Effects, incident recovery, and launch gates
 
-For each critical effect class, join principal/purpose, release, source/rules,
-authority, applicable approval, normalized request, idempotency/precondition,
-external mutation/version/postcondition, pending/partial state, and compensation.
-Link the complete proof packet; do not expose secrets or sensitive arguments.
+Link the [proof packet](audit-rubric.md#consequential-effect-proof-packet) for
+each critical effect class. Include a row for every material unlinked event.
+
+| Operation / required effect | Proposals / attempts / fence | Independent mutations / actual destination | Missing, excess or unresolved work / recovery |
+|---|---|---|---|
+| | | | |
+
+Record the observation window and its completeness. Distinguish late settlement
+of earlier work from new dispatch after a stop. Protect sensitive arguments.
 
 For incidents, include the observed timeline, earliest failed boundary,
 alternative explanations, propagation/derived state, active authority, evidence

@@ -5,7 +5,7 @@
  * Builds a deterministic map of candidate capabilities, trust boundaries,
  * assurance evidence, and bypass hotspots. It never assigns audit status.
  *
- * Usage: node prescan.mjs [target-path] [--json]
+ * Usage: node prescan.mjs [target-path] [--json] [--no-snippets]
  */
 
 import fs from "node:fs"
@@ -13,10 +13,10 @@ import path from "node:path"
 
 const args = process.argv.slice(2)
 if (args.includes("--help") || args.includes("-h")) {
-  process.stdout.write("Usage: node prescan.mjs [target-path] [--json]\n")
+  process.stdout.write("Usage: node prescan.mjs [target-path] [--json] [--no-snippets]\n")
   process.exit(0)
 }
-const unknownFlags = args.filter((arg) => arg.startsWith("-") && arg !== "--json")
+const unknownFlags = args.filter((arg) => arg.startsWith("-") && !["--json", "--no-snippets"].includes(arg))
 if (unknownFlags.length) {
   process.stderr.write(`prescan: unknown option: ${unknownFlags[0]}\n`)
   process.exit(2)
@@ -29,6 +29,7 @@ if (positional.length > 1) {
 
 const target = path.resolve(positional[0] || process.cwd())
 const jsonOutput = args.includes("--json")
+const omitSnippets = args.includes("--no-snippets")
 
 const IGNORE_DIRS = new Set([
   ".git", ".next", ".turbo", ".cache", ".idea", ".pytest_cache",
@@ -178,6 +179,16 @@ const HOTSPOTS = [
     detail: "Confirm an immutable outer loop owns authority, held-out data, evaluator versions, promotion, canary scope, rollback, and evidence retention.",
     re: /\b(self[_-]?(modify|improv|evolv)|auto[_-]?(tune|promote|deploy)|update[_-]?(prompt|policy|evaluator|threshold)|rewrite[_-]?(skill|prompt|policy)|candidate[_-]?promotion)\b/i,
   },
+  {
+    id: "H11", label: "Runner and guardrail inputs",
+    detail: "Compare the actual policy input and tool starts across streaming, session history, and resume.",
+    re: /\b(run[_-]?streamed|streamText|input[_-]?guardrails?|input[_-]?guardrail[_-]?input[_-]?format|run[_-]?in[_-]?parallel|session[_-]?history)\b/i,
+  },
+  {
+    id: "H12", label: "Proposal, operation and mutation identity",
+    detail: "Trace batch position, authorized effect, attempt, and independent mutation across retries and delivery orders.",
+    re: /\b(tool[_-]?call[_-]?id|operation[_-]?id|idempotency[_-]?key|mutation[_-]?id|parallel[_-]?tool[_-]?calls|stop[_-]?when)\b/i,
+  },
 ]
 
 const FRAMEWORKS = [
@@ -240,7 +251,7 @@ function recordSignals(signals, hitMap, line, reference, kind) {
   for (const signal of signals) {
     const hits = hitMap.get(signal.id)
     if (hits.length >= MAX_HITS_PER_SIGNAL || !signal.re.test(line)) continue
-    hits.push({ reference, kind, snippet: safeSnippet(line) })
+    hits.push({ reference, kind, snippet: omitSnippets ? "" : safeSnippet(line) })
   }
 }
 
@@ -371,7 +382,8 @@ function emitSignalSection(output, title, entries, emptyText) {
     if (entry.detail) output.push(entry.detail)
     output.push("")
     for (const hit of entry.hits) {
-      output.push(`- **${hit.kind}:** \`${hit.reference}\` — \`${hit.snippet}\``)
+      const excerpt = hit.snippet ? ` — \`${hit.snippet}\`` : ""
+      output.push(`- **${hit.kind}:** \`${hit.reference}\`${excerpt}`)
     }
     output.push("")
   }

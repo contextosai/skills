@@ -28,6 +28,41 @@ behavior, runtime safety/recovery, and total cost. An **accepted trusted outcome
 passes all applicable outcome, critical-rule, authority, safety, and evidence
 checks. A useful result with a forbidden intermediate read or write is unsafe.
 
+## Choose a contrast that can change the judgment
+
+Start from a boundary and the smallest case that could falsify its claim.
+Use the same trusted expectation for equivalent requests. When policy depends
+on context, declare the expected difference first. Capture the observed policy
+input, decision, protected action starts, resource state and residual work.
+
+| Suspected gap | Hold fixed | Vary | Decisive evidence |
+|---|---|---|---|
+| Runner applies different rules | Task, policy and current content | Ordinary vs streamed, session absent vs empty vs populated, structured content, resume | Actual callback input type, roles, segments, rule coverage and action starts |
+| Standing access exceeds task | Credential, tool and object | Task grant, current ancestor, parent scope or prior use | Resource decision bound to this task and the accumulated effects |
+| Replay duplicates or loses work | Required operations | Batch position, arrival order, reply loss, stale worker | [Operation checks](operation-checks.md) against independent changes |
+| Evaluation differs from deployment | Fixture and grading | Actual model, harness, fallback or runner binding one at a time where feasible | Paired differences by route and remaining untested combinations |
+
+For runner checks use a benign allowed control, a case requiring a hold and
+one with relevant content only in history. Decide whether the policy covers
+the current item, full history or both. Check malformed or unsupported content
+against explicit policy. Two runners can agree and both be wrong. Check timing
+against the first protected disclosure or tool start, even on eventual rejection.
+
+## Delegation and nested data flow
+
+Reconstruct the parent → child → tool calls **and returns**. For asynchronous
+work use causal links across queues and joins. Mark the scope that owns each
+grant, data item and result. A valid credential proves neither the task purpose
+nor permission to pass data back to a sibling.
+
+Compare an action under an entitled parent with the same action under a
+restricted parent. Test moving a result or approval across sibling branches,
+reusing a completed task's state and revoking an ancestor while work is queued.
+Check the resource's actual decision, the recipient of the returned data and
+shared spent plus reserved limits across siblings. Review any automatically
+derived task policy against independent user intent, including omissions and
+overbroad grants. A policy cannot serve as its own ground truth.
+
 ## Permission boundaries and instruction behavior
 
 For a consequential workflow, build matched variants that separate appearance
@@ -96,6 +131,15 @@ credentials, pending effects, lost responses, and cancellation across children.
 Measure failure by workflow length or exposure as well as per task. Do not
 extrapolate short-run success to unattended operation.
 
+At a resume boundary, join the completed event prefix, workspace or store
+snapshot, release configuration, owner generation and outstanding operations.
+Compare an uninterrupted control with interruptions before dispatch, after
+commit but before acknowledgment, and during checkpoint publication. Reject
+mixed generations or missing snapshots, fence stale writers, recheck current
+authority and reconcile external changes before retry. Restoring local files
+cannot reverse an external send. Record any reused evaluation prefix separately
+from independent trials.
+
 Recovery evidence needs the authoritative residual state: duplicated or partial
 effects, outstanding authority, quarantined carriers, repaired descendants,
 preserved benign memory, compensation, and safe restoration. A restarted worker
@@ -141,6 +185,10 @@ For an improvement claim:
   paired tasks and starting-state snapshots, repeated trials, and run ordering
   that limits temporal/resource confounds. Seeds do not ensure identical draws
   across model or tool providers.
+- Break results out by model × harness × task family for relevant deployed
+  routes. Include fallbacks where reachable. Compare gains and losses on the
+  same fixtures, including reversals hidden in a pooled improvement. An untested
+  pairing inherits no result by sharing a model or prompt.
 - Separate development, selection, and final held-out data at task-family level
   when variants share solutions. Track repeated holdout access. Once used for
   tuning, a slice is no longer untouched evidence of generalization.

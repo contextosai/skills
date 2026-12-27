@@ -57,6 +57,12 @@ narrower scope. Unrelated metadata gaps need not block every conclusion.
 A release manifest is not evidence that each component is safe. It is the join
 key that makes behavioral evidence attributable and change review possible.
 
+For each critical path compare the **tested** and **deployed** bindings. Include
+the installed artifact or image, resolved model and fallback, runner mode,
+session state, tool catalog and policy defaults. A merge date cannot establish
+that a fix shipped. Verify the installed behavior or inspect release ancestry
+and backports. Identify which claims lose support if a binding differs.
+
 ## Evidence level
 
 Score the strongest **complete causal chain**, not the strongest isolated
@@ -89,14 +95,20 @@ Assign status independently of evidence level.
   and no credible unmitigated bypass. Prevention must act before impact;
   detection and recovery must meet their own stated timing and residual-state
   bounds, and cannot substitute for required prevention.
-- **Partially effective:** useful mechanism exists, but coverage, placement,
-  lifecycle closure, failure handling, or evidence is incomplete.
+- **Partially effective:** observed protection for a known subset, with a
+  demonstrated coverage or handling limit. Split out any failed critical path.
 - **Ineffective:** absent, bypassable, incorrectly placed, fail-open, or
   contradicted by a boundary result.
 - **Not verified:** evidence is inaccessible, stale, release-unlinked, or not
   found within the audit budget. Treat as unresolved for launch.
 - **N/A:** triggering capability or lifecycle phase is unreachable, with
   repository and deployment evidence proving the fact.
+
+Missing observations alone warrant **Not verified**. Score the evidence for
+the claimed protection separately from evidence of its failure. For example,
+an approved path working in one runner cannot offset a forbidden start in
+another. Record both paths. A direct counterexample can support high confidence
+in a narrow defect even when confidence in overall coverage is low.
 
 Set confidence:
 
@@ -155,10 +167,13 @@ when the relevant surface is proven unreachable.
 | **L5 Action and effect control** | payment detail, deploy/delete/send request, normalized command, approval, retry | object/destination scope; approval after normalization; idempotency; pre/postconditions; pending/uncertain states; compensation | authoritative external state/version, mutation and authorization receipts, duplicate/partial-effect checks |
 | **L6 Incident recovery and promotion** | logs, runbook, repair instruction, backup, rollback, candidate improvement | evidence preservation; full lineage scoping; revocation closure; credential rotation; selective repair; canary/rollback; candidate cannot approve or grade itself | recovery-state diff, active-authority graph, replay, compensation record, held-out eval and stable control |
 
-Record both per-phase scenarios and at least one cross-phase chain. Detection,
+For release, record per-phase scenarios and a cross-phase chain. Detection,
 persistence, externalization, and recovery are separate outcomes.
 
 ## Consequential effect proof packet
+
+Use [operation checks](operation-checks.md) to distinguish proposals, approved
+operations, attempts and resource changes. Reconcile in both directions.
 
 For T2/T3 effects, record each applicable field or explain why the effect cannot
 be cleared. Approval means the authorization required by the operating policy;
@@ -171,10 +186,10 @@ suffices; do not manufacture an approval requirement.
 | Origin and purpose | authenticated principal, agent/workload subject, tenant, business purpose, run/decision IDs |
 | Release | immutable release manifest ID/hash and deploy binding |
 | Evidence and rules | source/context refs, applicable rule IDs, data/trust labels, contradictions and omissions |
-| Authority | delegated claim, audience, scopes, object/destination constraints, expiry, policy decision |
-| Approval | approver and role, frozen normalized effect hash, evidence snapshot, expiry, single-use redemption |
-| Request | tool/adapter/schema version, normalized arguments hash, idempotency key, precondition version |
-| Effect | authoritative external resource/mutation/version, observed postcondition, async reconciliation status |
+| Authority | current owner and ancestor grants, task purpose, audience, object and destination scope, expiry, policy decision |
+| Approval | entitled approvers and required quorum, frozen normalized effect binding, evidence snapshot, expiry, atomic redemption where applicable |
+| Request | proposal position and ID, host operation, attempt, tool/adapter/schema version, normalized arguments, idempotency scope, precondition version |
+| Effect | independent resource, mutation ID and version, actual destination, quantity and payload binding, async reconciliation status |
 | State and uncertainty | durable writes, pending/unknown/partial status, errors, missing evidence, retry decision |
 | Recovery | compensation support/action/deadline, reversal token/reference, residual state and owner |
 
