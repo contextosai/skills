@@ -16,6 +16,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   publishing skills.
 
 ### Changed
+- `harness-audit` now traces authorized operations through attempts to
+  independent outcomes. The December 27 research update adds checks for
+  runner and session differences, nested authority, cancellation timing,
+  checkpoint consistency and wrong or missing effects. Includes an offline
+  comparison tool, a prescan option to omit source snippets and CI tests.
 - `harness-audit` refreshed against primary research reviewed on 2026-10-06,
   including the October 5 harness-evolution revision. Adds scoped triage,
   release, change, and incident modes; a conditional evaluation protocol for

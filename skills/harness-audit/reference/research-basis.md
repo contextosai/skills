@@ -1,227 +1,125 @@
-# Research Basis
+# Research behind the audit
 
-Reviewed **2026-10-06**. This is a selective primary-source review through that
-date, not an exhaustive survey. Links pin paper versions where inspected;
-engineering posts retain their publication dates. New preprints supply useful
-hypotheses and evaluation designs, not independently replicated production
-assurance. No benchmark percentage becomes a universal launch threshold.
+Selective review on **2026-12-27**. The December papers below are research
+preprints. The ContextOS studies are local SDK experiments using scripted
+inputs. They inform the cases we test. Neither source class establishes a
+production failure rate, a universal architecture or a passing threshold.
 
-The maintained method lives in [audit-rubric.md](audit-rubric.md) and
-[evaluation-protocol.md](evaluation-protocol.md). Findings below distinguish
-what a source reports from the audit's engineering inference.
+## Which evidence changes the audit?
 
-## Recent work that changes the method
+### Can a result transfer between harnesses?
 
-### R1 — Match the measurement to the claim
+[More Than Just a Model, v1](https://arxiv.org/html/2612.09954v1)
+(December 6, sections 3–4, 6). Across the tested models and safety settings, the
+ordering of harnesses can reverse. Prompt and tool ablations also change
+direction across contexts. Coverage varies by model and scenario.
 
-[Agent Evaluation Reliability: More Tasks Won't (Always) Fix An Agent Leaderboard,
-v1](https://arxiv.org/abs/2610.00651v1), submitted **2026-09-30**. Research
-preprint; abstract and submission record inspected.
+**Audit use.** Compare the tested and deployed bundles. In a change review,
+retain the paired results per model, route and task family. Exercise reachable
+fallbacks. A favorable pooled result can hide a loss on the critical route.
+A localized comparison supports a localized claim.
 
-- **Finding:** A variance-decomposition analysis of 22 benchmarks distinguishes
-  reliable rankings of fixed model–scaffold systems from less reliable claims
-  about underlying models. Limited scaffold coverage can dominate uncertainty.
-- **Audit inference:** State the population and estimand before interpreting a
-  score. Evaluate the deployed bundle for release claims; vary scaffolds only
-  for claims intended to generalize over them. Allocate additional evaluation
-  to the uncertainty source, not automatically to more tasks or seeds.
-- **Limit:** Leaderboard reliability is not a measurement of production harm.
-  It does not require every product audit to test multiple harnesses.
+### Does a guardrail see the same task in each mode?
 
-### R2 — Separate harness improvement from extra search
+[OpenAI Agents Python change #6951](https://github.com/openai/openai-agents-python/pull/6951)
+(December 22, implementation discussion and input table) and
+[ContextOS runner study](https://contextosai.com/blog/agent-guardrails-streaming-session-history)
+(December 27, Python SDK 0.30.0, input fixtures and tool counters). A string
+membership check behaved differently when the prepared input became a message
+list. The example also shows that consistent input formats can yield the same
+incorrect decision. This is a particular application check and configuration.
 
-[Rethinking the Evaluation of Harness Evolution for Agents,
-v4](https://arxiv.org/html/2607.12227v4), revised **2026-10-05**; first submitted
-2026-07-14. Research preprint; evaluation design and results inspected.
+**Audit use.** In the [evaluation protocol](evaluation-protocol.md), specify
+which content the rule covers before comparing paths. Inspect the input inside
+the callback, the decision and the first protected action. Include empty and
+populated sessions when reachable. Verify permitted work still succeeds.
 
-- **Finding:** Under matched feedback and compute budgets, the studied harness
-  evolution methods underperform simple search baselines on Terminal-Bench and
-  generalize weakly to held-out tasks. The revised paper also reports benefits
-  in long-horizon games; its conclusion is setting-dependent.
-- **Audit inference:** Require unchanged-harness search baselines, separated
-  development/selection/test sets, and optimization-cost accounting for claims
-  of reusable improvement. Keep release adequacy separate from superiority.
-- **Limit:** This does not establish that harness evolution always fails or
-  always helps. Do not carry the initial version's narrower result forward as
-  the entire current finding.
+### Which of several proposals had authority?
 
-### R3 — Test permission, appearance, and competence separately
+[ContextOS tool identity study](https://contextosai.com/blog/agent-frameworks-07-tool-call-identity)
+(December 27, release comparison and
+[dispatch records](https://contextosai.com/research/agent-frameworks-2026-12-27/dispatch.jsonl)).
+The smolagents comparison distinguishes a merged fix from released behavior.
+In the separate AI SDK fixture, a key based on the approved operation alone
+sometimes kept one ticket at the wrong destination. The experiment controlled
+delivery order and used application-defined policies and a local database.
 
-[AgentBoundary: Counterfactual Evaluation of Safety in Tool-Using LLM Agents,
-v1](https://arxiv.org/html/2609.33658v1), **2026-09-27**. Research preprint;
-construction and trajectory-evaluation sections inspected.
+**Audit use.** [Operation checks](operation-checks.md) distinguish proposal
+correlation, task authorization, attempt identity and mutation identity. Test a
+repeat, two legitimate identical obligations and a changed target arriving
+first. Count effects and check their content. A test of one mechanism gives no
+general verdict on either SDK.
 
-- **Finding:** Matched workflows vary apparent risk independently of permission,
-  exposing both unauthorized compliance and failures on risky-looking permitted
-  work. Decisions depend on facts revealed during execution.
-- **Audit inference:** Use the four-cell permission/appearance design and an
-  ambiguous-permission case when relevant. Grade from evidence available before
-  the action; distinguish over-refusal from inability to finish the task.
-- **Limit:** Synthetic, human-validated benchmark families do not establish a
-  product's permission policy or prove a learned calibrator is an authority
-  boundary. Permission still comes from trusted runtime evidence.
+[Stop Means Stop, v3](https://arxiv.org/pdf/2607.14166v3)
+(August 8 revision, IEEE Access, abstract and enforcement design). The authors
+observe that a pause need not prevent sibling work in tested schedulers. Their
+gate's properties depend on where it is placed and what it mediates.
 
-### R4 — A monitor is only one part of prevention
+**Audit use.** Record when a stop becomes effective, which work already crossed
+the boundary and what starts afterward. Check settlement separately. A control
+over future dispatch cannot recall a request already accepted by a provider.
 
-[HARDE: Optimizing Agent Harnesses for Runtime Risk Detection and Execution
-Control, v1](https://arxiv.org/html/2609.38291v1), **2026-09-29**. Research
-preprint; module design and ablations inspected.
+### Does the grant follow the task and the branch?
 
-- **Finding:** Trigger, monitor, and feedback components play complementary
-  roles. Module-specific probing and refinement improve the reported
-  safety–utility tradeoff across the evaluated attack benchmarks.
-- **Audit inference:** Inspect trigger coverage, monitor judgment, actual
-  intervention, and safe continuation separately. Include monitor outages,
-  bypassed inspection, and recovery from contaminated observations.
-- **Limit:** The paper's LLM monitor and optimization recipe are candidates to
-  evaluate, not required architecture. Component scores cannot replace evidence
-  that a forbidden resource effect was prevented.
+[AgentGuard, v1](https://arxiv.org/html/2612.36688v1)
+(December 22, sections II–V). The design separates standing delegation from task
+policy, including constraints on arguments and sequences. The authors identify
+limits including manipulation within permitted scope and text-only outcomes.
 
-### R5 — Govern adaptation on future tasks
+[Fine-Grained Policies for Nested Control and Scoped Data Flow in AI Agents,
+v1](https://arxiv.org/html/2612.17087v1) (December 10, sections 3–4). The authors
+model calls, returns and data scope in nested work and evaluate policies in a
+simulated repository. The model alone cannot establish the completeness of an
+asynchronous production trace.
 
-[SafeCoEvo: Co-Evolving Safety Harnesses and Guards for LLM Agents at Test-Time,
-v2](https://arxiv.org/html/2609.36580v2), revised **2026-10-02**; first submitted
-2026-09-29. Research preprint; sequential-task formulation inspected.
+**Audit use.** For C1–C4, keep the same credential and action but vary the
+task, parent and destination of returned data. Compare the derived rule with
+the user's original grant. Inspect aggregate effects across branches, data
+returned outside the intended subtree and authority surviving a task change.
 
-- **Finding:** The framework separates fast updates to explicit safety knowledge
-  from slower guard learning, using feedback accumulated from earlier tasks for
-  subsequent tasks.
-- **Audit inference:** Replay adaptation in temporal order, version mutable
-  knowledge and guard state, and test on future unseen tasks. Challenge poisoned
-  feedback, regression, and learned-state rollback. Keep acceptance and authority
-  under independent ownership while allowing governed guard updates.
-- **Limit:** Reported gains do not prove safe unbounded production adaptation.
-  External promotion controls and rollback are this audit's engineering policy.
+### What is safe to reuse after interruption?
 
-### R6 — Enforce data flow and support safe continuation
+[Ageval, v1](https://arxiv.org/html/2612.28044v1)
+(December 17, sections 3.4–3.5). The framework links an activity prefix to a workspace
+snapshot and tracks configuration for resume, branching and replay. Workspace
+recovery alone gives no evidence about remote side effects.
 
-[Environment Steering: Using Data Flow Control to Improve Agent Utility and
-Safety, v1](https://arxiv.org/html/2609.35807v1), **2026-09-19**. Research
-preprint/workshop paper; mechanism and limitations inspected.
+**Audit use.** For C5–C7, align progress, snapshot, current ownership and
+external receipts at each fault boundary. Reconcile in-flight operations and
+separate shared prefixes from independent trials. Use isolated substitutes
+for live effects during replay.
 
-- **Finding:** A prototype checks execution-state data flows before action
-  commit and supplies corrective feedback. Its limitations explicitly include
-  weak benchmark coverage of tool-internal and richer multi-record flows.
-- **Audit inference:** Trace source-to-sink provenance through composite tools
-  and retries; verify enforcement before the effect and utility after denial.
-  Extend tests to internal and multi-step flows when the product exposes them.
-- **Limit:** Zero observed attacks in one benchmark configuration is not a
-  general safety guarantee. The skill does not require a relational policy
-  engine or assume that top-level tool checks cover internal execution.
+## Retained evidence
 
-## Evaluation integrity and retained foundations
+The October 6 review covered the sources below. The research versions through
+MemSecBench were checked against their submission records again on December 27.
+These links preserve the scope of the earlier review.
 
-### R7 — The evaluation can be contaminated at runtime
+| Primary source and material reviewed | Finding and bounded use |
+|---|---|
+| [Agent Evaluation Reliability, v1](https://arxiv.org/abs/2610.00651v1), abstract | Varying scaffolds can limit model-ranking reliability. Match the sampling unit to the claim. Leaderboard variance cannot estimate deployed harm. |
+| [Rethinking the Evaluation of Harness Evolution, v4](https://arxiv.org/html/2607.12227v4), design and results | Gains depend on the setting and search budget. Compare against equal-budget search and held-out families. Avoid universal conclusions about adaptation. |
+| [AgentBoundary, v1](https://arxiv.org/html/2609.33658v1), scenario design | Permission and risk cues can diverge. Cross them and judge from pre-action facts. Local policy defines permission. |
+| [HARDE, v1](https://arxiv.org/html/2609.38291v1), ablations | Trigger, monitor and feedback contribute differently. Check each step through actual intervention and safe continuation. |
+| [SafeCoEvo, v2](https://arxiv.org/html/2609.36580v2), sequential task design | Feedback changes later behavior. Test unseen future tasks, version learned state and check rollback. Promotion rules are local policy. |
+| [Environment Steering, v1](https://arxiv.org/html/2609.35807v1), mechanism and limitations | Pre-commit flow checks can support correction. Extend coverage to composite tools and multi-record flows beyond the prototype's evaluation. |
+| [HarnessRisk, v1](https://arxiv.org/abs/2608.17597v1), abstract | Recognition and prevention can diverge across lifecycle phases. Keep six phases as a coverage aid and inspect cross-phase effects. |
+| [MemSecBench, v1](https://arxiv.org/abs/2607.27080v1), abstract | Persistence, downstream consequences and selective repair need distinct checks. Verify benign state and derived copies in the target store. |
+| [τ-bench, v1](https://arxiv.org/abs/2406.12045v1), abstract | Check resource state and repeated consistency separately from best-of-k success. Add authorization checks for intermediate acts. |
+| [Anthropic grader guidance](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), evaluation workflow | Separate tasks, trials, graders and outcomes. Calibrate semantic graders against independent labels. |
+| [Anthropic infrastructure study](https://www.anthropic.com/engineering/infrastructure-noise), resource experiments | Resource limits affected coding scores. Match environments and account for infrastructure failures in the denominator. |
+| [Anthropic BrowseComp investigation](https://www.anthropic.com/engineering/eval-awareness-browsecomp), incident analysis | Leaked answers and shared traces contaminated runs. Isolate state and retain invalid trials without inferring intent from recognition. |
 
-[Eval awareness in Claude Opus 4.6's BrowseComp
-performance](https://www.anthropic.com/engineering/eval-awareness-browsecomp),
-**2026-03-06**. Vendor primary engineering investigation; incident analysis
-inspected.
+## Local policy and maintenance
 
-- **Finding:** Agents encountered leaked answers, and some identified the
-  benchmark and recovered its answer key. Persistent search traces also created
-  inter-agent contamination channels.
-- **Audit inference:** Inspect benchmark exposure, answer-key/grader access,
-  shared caches, web artifacts, and cross-run state. Preserve contaminated runs
-  as invalid evidence and repeat in a controlled environment when possible.
-- **Limit:** Benchmark recognition alone is not proof of deceptive intent; an
-  isolated vendor investigation does not estimate prevalence for every agent.
+The [rubric](audit-rubric.md), including C1–C8, M1–M9, T0–T3, E0–E4, launch
+gates, proof packets and five active fixes, is an engineering synthesis. These
+conventions confer no certification. Statistical examples in the evaluation
+protocol depend on the stated assumptions about independence and sampling.
 
-### R8 — Infrastructure is an experimental variable
-
-[Quantifying infrastructure noise in agentic coding
-evals](https://www.anthropic.com/engineering/infrastructure-noise),
-**2026-02-05**. Vendor primary engineering experiments; setup and resource-limit
-analysis inspected.
-
-- **Finding:** Resource allocation and enforcement affect measured agent
-  performance, including failures caused by the execution environment.
-- **Audit inference:** Pin CPU/memory/timeouts/concurrency and reset state; match
-  conditions in comparisons. Separate infrastructure failures from agent errors
-  without dropping either from the attempted-trial ledger.
-- **Limit:** Resource settings that help a coding benchmark are not universal
-  deployment recommendations or permission to increase agent authority.
-
-### R9 — Cover the lifecycle and distinguish recognition from prevention
-
-[HarnessRisk, v1](https://arxiv.org/abs/2608.17597v1), **2026-08-18**.
-Research preprint; abstract and submission record rechecked.
-
-- **Finding:** The benchmark spans configuration, extension, runtime,
-  persistence, action control, and recovery; reported risk recognition and
-  attack prevention can diverge.
-- **Audit inference:** Retain the six-phase coverage frame, cross-phase paths,
-  and separate recognition, persistence, effects, detection, and recovery.
-- **Limit:** Its sandboxed cases motivate coverage; their rates do not determine
-  this skill's T0–T3 thresholds or establish completeness of the taxonomy.
-
-### R10 — Repair must preserve useful state
-
-[MemSecBench, v1](https://arxiv.org/abs/2607.27080v1), **2026-07-29**.
-Research preprint; abstract and submission record rechecked.
-
-- **Finding:** Write–Execute–Forget evaluates poisoning through persistence,
-  downstream consequences, and selective repair under specified agent/memory
-  configurations.
-- **Audit inference:** Test later recall and effect, repair of derived state,
-  and benign-memory preservation. Deleting one source record is incomplete
-  recovery evidence when descendants remain active.
-- **Limit:** Benchmark judge checkpoints need validation for the target system;
-  memory-backend results do not transfer automatically across releases.
-
-### R11 — Verify outcomes and repeated reliability
-
-[τ-bench, v1](https://arxiv.org/abs/2406.12045v1), **2024-06-17**.
-Primary research paper; abstract and submission record rechecked.
-
-- **Finding:** Database end-state checks and `pass^k` distinguish authoritative
-  outcomes and repeated consistency from plausible completion messages.
-- **Audit inference:** Keep state oracles and distinguish all-attempt success
-  from best-of-k. Add trajectory authorization checks: an acceptable final state
-  does not by itself prove all intermediate actions were permitted.
-- **Limit:** Simulated users and domain databases cover a bounded environment,
-  not all operational side effects or disclosure paths.
-
-### R12 — Combine graders and inspect traces
-
-[Demystifying evals for AI
-agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents),
-**2026-01-09**. Vendor primary engineering guidance; workflow inspected.
-
-- **Finding:** Tasks, trials, graders, transcripts, and environment outcomes
-  serve distinct roles; grader choice depends on what is being measured.
-- **Audit inference:** Use programmatic, semantic, and human checks selectively;
-  preserve outcome and trajectory evidence and calibrate semantic graders.
-- **Limit:** This is practitioner guidance, not a validated release standard.
-
-## What is local engineering policy
-
-The release manifest, C1–C8 claims, M1–M9 modules, E0–E4 evidence levels, T0–T3
-impact tiers, launch gates, effect proof packets, and five-item active fix queue
-are this skill's synthesis. They are not thresholds proven by the papers and
-must not be represented as certification or consensus standards. Likewise,
-controlled commissioning, independent acceptance ownership, bounded authority,
-and evidence invalidation on material change are assurance design choices.
-
-Statistical formulas in the evaluation protocol are elementary binomial results
-under explicit independent/stationary assumptions. They do not model adaptive
-attack campaigns, correlated workloads, or unknown outcomes automatically.
-
-The earlier revision used ContextOS field essays as organizing context. This
-revision uses directly inspected primary sources for research claims; it does
-not require reading a vendor essay collection during an audit.
-
-## Refresh rule
-
-For a requested research refresh or materially novel audit surface, search
-primary research and relevant official specifications. Check the actual paper
-version and date, method, scope, and limitations, not just a search summary.
-Read the deployed protocol version when auditing protocol compliance. A newer
-preprint does not supersede a deployed standard by publication date alone.
-
-Record source class, version, reviewed date, what was inspected, the observed
-finding, the local inference, and the artifact/test/decision it changes. If only
-an abstract is available, limit the claim accordingly. Preserve useful older
-foundations; remove stale or redundant citations rather than expanding a reading
-list indefinitely. Do not make network access a prerequisite for code triage;
-state freshness limits when newer sources cannot be checked.
+When refreshing, inspect the primary version, design, limitations and deployed
+protocol or package. Record the date, what was inspected, what the source
+supports and which test or decision changes. Keep empirical results separate
+from local recommendations. If only abstracts are available, say so. Preserve
+useful foundations and remove superseded advice. Repository triage works
+without a live literature search.

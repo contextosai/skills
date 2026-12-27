@@ -1,4 +1,4 @@
 interface:
   display_name: "Harness Audit"
-  short_description: "Audit harness boundaries, evidence, and release decisions"
-  default_prompt: "Use $harness-audit to review this agent harness, trace its highest-impact paths, test the quality of its evidence, and produce a scoped conclusion with a prioritized closure plan."
+  short_description: "Trace agent permissions, tool calls and actual effects"
+  default_prompt: "Use $harness-audit to triage this agent harness, compare authorized work with observed effects, and prioritize fixes and missing evidence."

@@ -24,6 +24,8 @@ try {
       requireApproval(toolArgs)
       await memory.upsert(toolArgs)
       await fetch(url)
+      runner.run_streamed("sensitive memo")
+      journal.record(toolCallId, operation_id, mutationId)
       return exec(toolArgs.command)
     }
   `)
@@ -62,6 +64,21 @@ try {
   assert.ok(report.hotspots.find((entry) => entry.id === "H10").hits.length > 0)
   assert.ok(!jsonRun.stdout.includes("sk-example-token-1234567890"))
   assert.ok(!jsonRun.stdout.includes("sk-this-file-must-be-skipped"))
+
+  const quiet = spawnSync(process.execPath, [prescan, fixture, "--no-snippets", "--json"], { encoding: "utf8" })
+  assert.equal(quiet.status, 0, quiet.stderr)
+  const leads = JSON.parse(quiet.stdout)
+  for (const id of ["H11", "H12"]) {
+    const hits = leads.hotspots.find(entry => entry.id === id).hits
+    assert.ok(hits.some(hit => hit.reference.startsWith("src/agent.ts:")))
+  }
+  assert.ok(jsonRun.stdout.includes("sensitive memo"))
+  assert.ok(!quiet.stdout.includes("sensitive memo"))
+  for (const group of ["capabilities", "surfaces", "assuranceLeads", "lifecycleLeads", "hotspots"]) {
+    for (const entry of leads[group]) {
+      assert.ok(entry.hits.every(hit => hit.snippet === ""))
+    }
+  }
 
   const markdownRun = spawnSync(process.execPath, [prescan, fixture], { encoding: "utf8" })
   assert.equal(markdownRun.status, 0, markdownRun.stderr)

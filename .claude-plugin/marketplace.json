@@ -6,12 +6,12 @@
   },
   "metadata": {
     "description": "Contextos AI skills collection",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "plugins": [
     {
       "name": "harness-audit",
-      "description": "Evidence-based triage, release, change, and incident review for AI agent harnesses. Traces authority and effects, challenges permission boundaries and evaluation integrity, and produces scoped findings, closure evidence, and launch decisions when requested.",
+      "description": "Audit an AI agent harness for triage, release, change or incident review. Compare authorized work with actual tool starts and resource changes across streaming, retries, delegation and resume.",
       "source": "./",
       "strict": false,
       "skills": [
